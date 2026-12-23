@@ -1,5 +1,5 @@
 // 하늘섬과 로봇
-const Stage = (() => {
+const Stage = !canDraw3D() ? flatStage() : (() => {
   const T = THREE, canvas = document.getElementById('view'), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const gl = new T.WebGLRenderer({ canvas, antialias: true }); gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap;
   const scene = new T.Scene(); scene.background = new T.Color(0xa5dcf2); scene.fog = new T.Fog(0xa5dcf2, 34, 90); const cam = new T.PerspectiveCamera(32, 1, .5, 200);
