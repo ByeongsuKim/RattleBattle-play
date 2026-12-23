@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>래틀배틀</title>
+<meta name="claude:search" content="RattleBattle, a 3D arena battle game in Korean. The player steers a clockwork rattlesnake across a bright salt-desert arena, shoots, dashes, shakes its rattle and coils around machine beasts through ten waves and two bosses. Third-person 3D view with keyboard and mouse or touch controls. The rules run as a program compiled from the Rattle language.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#3a1230;--cream:#fff3da;--coral:#e2492f;--brass:#e0a63a;--teal:#1d7f86;--plum:#5a2466}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#f3c795;color:var(--ink);font:16px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#over{pointer-events:none}
+b.t,h1,h2{font-family:"Black Han Sans","IBM Plex Sans KR",sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#hud{position:fixed;inset:0;pointer-events:none;padding:14px 16px}
+#life{width:min(300px,46vw)}
+#life .row{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
+.bar{height:18px;background:#3a123055;border-radius:9px 3px 9px 3px;overflow:hidden;box-shadow:0 0 0 3px var(--cream)}
+.bar i{display:block;height:100%;width:100%;background:repeating-linear-gradient(100deg,var(--coral) 0 14px,#f0795a 14px 20px);transition:width .15s}
+#score{position:absolute;right:16px;top:12px;text-align:right}
+#score b{font-size:34px;display:block}
+#combo{color:var(--coral);font-weight:700;min-height:24px}
+#wave{position:absolute;left:50%;top:14px;transform:translateX(-50%);text-align:center;font-weight:700;white-space:nowrap}
+#boss{position:absolute;left:50%;top:50px;transform:translateX(-50%);width:min(460px,70vw);text-align:center;font-weight:700}
+#boss .bar i{background:var(--plum)}
+#say{position:absolute;left:50%;top:24%;transform:translateX(-50%);text-align:center;font-size:clamp(30px,6vw,58px);color:var(--cream);text-shadow:0 3px 0 var(--ink),0 0 18px #3a123066;opacity:0;transition:opacity .25s;white-space:nowrap}
+#say.on{opacity:1}
+#tip{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);background:var(--ink);color:var(--cream);padding:9px 16px;border-radius:14px 4px 14px 4px;max-width:min(560px,88vw);text-align:center;opacity:0;transition:opacity .3s}
+#tip.on{opacity:1}
+#skills{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:14px}
+.skill{position:relative;width:68px;height:68px;border-radius:22px 6px 22px 6px;background:var(--cream);overflow:hidden;display:grid;place-items:center;font-weight:700;padding:0;pointer-events:auto;box-shadow:0 4px 0 #3a123055}
+.skill i{position:absolute;left:0;bottom:0;width:100%;height:0;background:#3a123040}
+.skill svg{width:36px;height:36px;margin-top:-14px}
+.skill span{position:absolute;bottom:4px;font-size:13px}
+.skill.ready{background:var(--brass)}
+#top{position:absolute;right:16px;top:88px;display:flex;gap:8px}
+#top button{pointer-events:auto;width:44px;height:44px;border-radius:14px 4px 14px 4px;background:#fff3dacc;display:grid;place-items:center}
+#top svg{width:22px;height:22px}
+.screen{position:fixed;inset:0;display:grid;overflow:auto;touch-action:auto}
+.go{background:var(--coral);color:#fff;font-weight:700;font-size:20px;padding:14px 30px;border-radius:20px 5px 20px 5px;min-height:56px;box-shadow:0 5px 0 #8f2716}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #8f2716}
+#title{align-items:end;justify-items:start;padding:0 max(5vw,18px) max(4vh,18px);background:linear-gradient(90deg,#fff3daf0 0,#fff3dac0 min(470px,60%),#fff3da00 min(820px,100%))}
+#title>div{max-width:470px;padding-top:20px}
+#title h1{font-size:clamp(58px,11vw,112px);color:var(--coral);letter-spacing:-.02em}
+#title p{margin:8px 0 16px}
+.pick{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}
+.pick button{min-height:44px;padding:8px 16px;background:#3a12301c;border-radius:14px 4px 14px 4px;font-weight:600}
+.pick button[aria-pressed=true]{background:var(--ink);color:var(--cream)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:18px 0 0;font-size:15px}
+dt{font-weight:700}dd{margin:0}
+#best{margin-left:14px;font-weight:600}
+.made{font-size:13px;margin-top:14px!important}
+.sheet{align-items:center;justify-items:center;background:#3a123066;padding:16px}
+.sheet>div{background:var(--cream);border-radius:34px 8px 34px 8px;padding:clamp(18px,3vw,32px);width:min(820px,100%);text-align:center}
+.sheet h2{font-size:clamp(30px,5vw,46px)}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+#cards button{background:var(--teal);color:#fff;border-radius:24px 6px 24px 6px;padding:18px 14px;text-align:left;min-height:170px;display:flex;flex-direction:column;gap:6px}
+#cards button:hover,#cards button:focus-visible{background:#14646a}
+#cards b{font-size:25px}#cards small{font-size:15px;line-height:1.45}
+#cards em{margin-top:auto;font-style:normal;font-weight:700;color:#ffd98a}
+#stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0 22px}
+#stats b{display:block;font-size:clamp(24px,5vw,38px)}
+.acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.plain{background:#3a12301c;padding:14px 22px;border-radius:20px 5px 20px 5px;font-weight:600;min-height:56px}
+#stick{position:fixed;width:120px;height:120px;margin:-60px;border-radius:50%;border:4px solid #fff3dacc;pointer-events:none}
+#stick i{position:absolute;left:30px;top:30px;width:52px;height:52px;border-radius:50%;background:#fff3dadd}
+body.touch #skills{left:auto;right:18px;transform:none;bottom:28px;gap:16px}
+body.touch .skill{width:84px;height:84px}
+body.touch #tip{bottom:auto;top:150px}
+body.touch .keys{display:none}body:not(.touch) .fingers{display:none}
+#load{align-items:center;justify-items:center;background:var(--cream);font-weight:700}
+@media(max-width:640px){#cards{grid-template-columns:1fr}#cards button{min-height:0;padding:14px}#cards em{margin-top:0}#stats{grid-template-columns:repeat(2,1fr)}#title{background:linear-gradient(0deg,#fff3da 0 52%,#fff3da00 82%)}#wave{top:64px;left:16px;transform:none}#boss{top:96px}}
+@media(max-height:560px){#title dl{display:none}#title h1{font-size:60px}}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas><canvas id="over"></canvas>
+<div id="hud" hidden>
+  <div id="life"><div class="row"><span>비늘</span><span id="hp">100</span></div><div class="bar"><i id="hpbar"></i></div></div>
+  <div id="wave"></div>
+  <div id="boss" hidden>강철 몽구스<div class="bar"><i id="bossbar"></i></div></div>
+  <div id="score"><b class="t" id="points">0</b><div id="combo"></div></div>
+  <div id="top">
+    <button id="aimer" aria-label="자동 조준 켜고 끄기" title="자동 조준 (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></button>
+    <button id="sound" aria-label="소리 켜고 끄기" title="소리 (M)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l6 5V4L7 9z"/><path id="waves" d="M16 8c2 2 2 6 0 8M19 5c4 4 4 10 0 14" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
+    <button id="pause" aria-label="잠시 멈춤" title="멈춤 (P)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+  </div>
+  <div id="say" class="t"></div><div id="tip"></div>
+  <div id="skills">
+    <button class="skill" id="dash" aria-label="돌진"><i></i><svg viewBox="0 0 36 36" fill="#3a1230"><path d="M3 8l15 10L3 28l5-10zM17 8l16 10-16 10 5-10z"/></svg><span class="keys">Space</span><span class="fingers">돌진</span></button>
+    <button class="skill" id="shake" aria-label="방울"><i></i><svg viewBox="0 0 36 36" fill="none" stroke="#3a1230" stroke-width="3.4"><ellipse cx="18" cy="28" rx="9" ry="4"/><ellipse cx="18" cy="19" rx="7" ry="3.6"/><ellipse cx="18" cy="11" rx="5" ry="3"/><path d="M4 8v10M32 8v10"/></svg><span class="keys">E</span><span class="fingers">방울</span></button>
+  </div>
+</div>
+<div id="stick" hidden><i></i></div>
+<div id="load" class="screen"><div id="loading">경기장을 준비하고 있어요</div></div>
+<main id="title" class="screen" hidden><div>
+  <h1>래틀배틀</h1>
+  <p>태엽 방울뱀이 되어 기계 짐승들과 싸우세요. 몸이 길어질수록 강해지고, 맞을 곳도 많아집니다.</p>
+  <div class="pick" id="levels" role="group" aria-label="난이도"><button data-l="0">쉬움</button><button data-l="1">보통</button><button data-l="2">어려움</button></div>
+  <button class="go" id="play">싸우러 가기</button><span id="best"></span>
+  <dl class="keys"><dt>이동</dt><dd>WASD 또는 방향키</dd><dt>공격</dt><dd>마우스로 겨누고 왼쪽 버튼을 누르고 있기</dd><dt>돌진</dt><dd>스페이스: 무적이 되어 물어뜯습니다</dd><dt>방울</dt><dd>E 또는 오른쪽 버튼: 적을 멈추고 탄을 지웁니다</dd><dt>똬리</dt><dd>적을 빙 둘러 머리를 몸에 대면, 안의 적이 으스러집니다</dd></dl>
+  <dl class="fingers"><dt>이동</dt><dd>화면 왼쪽을 끌기</dd><dt>공격</dt><dd>가까운 적을 저절로 쏩니다</dd><dt>돌진·방울</dt><dd>오른쪽 아래 버튼</dd><dt>똬리</dt><dd>적을 빙 둘러 머리를 몸에 대기</dd></dl>
+  <p class="made">게임 규칙은 Rattle 언어로 작성했고, 그 실행 파일이 이 화면 안에서 그대로 돕니다.</p>
+</div></main>
+<div id="choose" class="screen sheet" hidden><div><h2>무엇을 달까요?</h2><div id="cards"></div></div></div>
+<div id="end" class="screen sheet" hidden><div><h2 id="endname"></h2><div id="stats"></div><div class="acts"><button class="go" id="again">다시 싸우기</button><button class="plain" id="more" hidden>끝없이 계속하기</button><button class="plain" id="home">처음 화면</button></div></div></div>
+<div id="paused" class="screen sheet" hidden><div><h2>멈춤</h2><div class="acts" style="margin-top:20px"><button class="go" id="resume">계속하기</button><button class="plain" id="quit">처음 화면</button></div></div></div>
+<script src="three.js"></script>
+<script src="rattle.js"></script>
+<script src="core.js"></script>
+<script src="models.js"></script>
+<script src="sound.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
